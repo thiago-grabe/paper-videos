@@ -1,12 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Img, Sequence, useCurrentFrame, interpolate } from 'remotion';
-
-// Fade-in / fade-out edges for every visual block, so transitions feel like
-// "erasing and starting a new page" instead of jump-cutting. Both edges fade
-// through the dark-navy bg, giving a brief breath at every block boundary.
-// Tuned to ~0.27s in / ~0.30s out at 30 fps.
-const BLOCK_FADE_IN_FRAMES = 8;
-const BLOCK_FADE_OUT_FRAMES = 9;
+import { type Theme, DEFAULT_THEME, ThemeProvider, useTheme } from '../theme';
 
 import { TitleCard } from '../components/TitleCard';
 import { PaperPage } from '../components/PaperPage';
@@ -98,6 +92,8 @@ export type PaperExplainerCoreProps = {
    * resolves the bundled hash already.
    */
   cacheBustKey?: string | number;
+  /** Optional theme override. When omitted, DEFAULT_THEME (current 3b1b values) is used. */
+  theme?: Theme;
 };
 
 /**
@@ -118,7 +114,9 @@ export const PaperExplainerCore: React.FC<PaperExplainerCoreProps> = ({
   manimLastFrames,
   assetBaseUrl,
   cacheBustKey,
+  theme: themeProp,
 }) => {
+  const theme = themeProp ?? DEFAULT_THEME;
   const eqMap = React.useMemo(() => new Map(equations.map((e) => [e.id, e])), [equations]);
   const resolve = React.useCallback(
     (rel: string) => {
@@ -133,44 +131,46 @@ export const PaperExplainerCore: React.FC<PaperExplainerCoreProps> = ({
   );
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0e1117' }}>
-      {/* Visual layer */}
-      {manifest.visualBlocks.map((block) => (
-        <Sequence
-          key={block.id}
-          from={block.startFrame}
-          durationInFrames={block.durationFrames}
-          name={block.id}
-        >
-          <BlockFade durationFrames={block.durationFrames}>
-            <VisualForBlock
-              block={block}
-              eqMap={eqMap}
-              assets={assets}
-              manimDurations={manimDurations}
-              manimLastFrames={manimLastFrames}
-              resolve={resolve}
-            />
-          </BlockFade>
-        </Sequence>
-      ))}
-      {/* Voice + caption layer. Captions are opt-in per video — see the
-          `captions` flag on the manifest, set at /paper-video new time. */}
-      {manifest.voice.map((beat) => (
-        <Sequence
-          key={beat.id}
-          from={beat.startFrame}
-          durationInFrames={beat.durationFrames}
-          name={beat.id}
-          layout="none"
-        >
-          {beat.audioFile && <Narration audioSrc={resolve(beat.audioFile)} />}
-          {manifest.captions && beat.timestampsFile && (
-            <CaptionBar timestampsSrc={resolve(beat.timestampsFile)} />
-          )}
-        </Sequence>
-      ))}
-    </AbsoluteFill>
+    <ThemeProvider value={theme}>
+      <AbsoluteFill style={{ backgroundColor: theme.colors.background }}>
+        {/* Visual layer */}
+        {manifest.visualBlocks.map((block) => (
+          <Sequence
+            key={block.id}
+            from={block.startFrame}
+            durationInFrames={block.durationFrames}
+            name={block.id}
+          >
+            <BlockFade durationFrames={block.durationFrames}>
+              <VisualForBlock
+                block={block}
+                eqMap={eqMap}
+                assets={assets}
+                manimDurations={manimDurations}
+                manimLastFrames={manimLastFrames}
+                resolve={resolve}
+              />
+            </BlockFade>
+          </Sequence>
+        ))}
+        {/* Voice + caption layer. Captions are opt-in per video — see the
+            `captions` flag on the manifest, set at /paper-video new time. */}
+        {manifest.voice.map((beat) => (
+          <Sequence
+            key={beat.id}
+            from={beat.startFrame}
+            durationInFrames={beat.durationFrames}
+            name={beat.id}
+            layout="none"
+          >
+            {beat.audioFile && <Narration audioSrc={resolve(beat.audioFile)} />}
+            {manifest.captions && beat.timestampsFile && (
+              <CaptionBar timestampsSrc={resolve(beat.timestampsFile)} />
+            )}
+          </Sequence>
+        ))}
+      </AbsoluteFill>
+    </ThemeProvider>
   );
 };
 
@@ -199,12 +199,12 @@ const VisualForBlock: React.FC<{
         </Sequence>
         {holdFrames > 0 && lastFrameSrc && (
           <Sequence from={playFrames} durationInFrames={holdFrames} layout="none">
-            <AbsoluteFill style={{ backgroundColor: '#0e1117' }}>
+            <ManimHoldFrame>
               <Img
                 src={resolve(lastFrameSrc)}
                 style={{ width: '100%', height: '100%', objectFit: 'contain' }}
               />
-            </AbsoluteFill>
+            </ManimHoldFrame>
           </Sequence>
         )}
       </>
@@ -261,21 +261,29 @@ const VisualForBlock: React.FC<{
 };
 
 // Soft fade at every visual block's edges. Block content emerges from the
-// dark-navy bg over BLOCK_FADE_IN_FRAMES, sits at full opacity, then dissolves
-// back to bg over BLOCK_FADE_OUT_FRAMES. The opaque dark-navy AbsoluteFill
-// underneath every block guarantees the "blink" between blocks reads as
-// erasing/rewriting on a single canvas, not cutting to a new scene.
+// background over blockFadeInFrames, sits at full opacity, then dissolves back
+// over blockFadeOutFrames. The opaque background AbsoluteFill underneath every
+// block guarantees the "blink" between blocks reads as erasing/rewriting on a
+// single canvas, not cutting to a new scene.
 const BlockFade: React.FC<{
   durationFrames: number;
   children: React.ReactNode;
 }> = ({ durationFrames, children }) => {
   const frame = useCurrentFrame();
-  const fadeIn = Math.min(BLOCK_FADE_IN_FRAMES, Math.floor(durationFrames / 4));
-  const fadeOut = Math.min(BLOCK_FADE_OUT_FRAMES, Math.floor(durationFrames / 4));
+  const { motion } = useTheme();
+  const fadeIn = Math.min(motion.blockFadeInFrames, Math.floor(durationFrames / 4));
+  const fadeOut = Math.min(motion.blockFadeOutFrames, Math.floor(durationFrames / 4));
   const fadeOutStart = Math.max(durationFrames - fadeOut, fadeIn);
   const opacity = interpolate(frame, [0, fadeIn, fadeOutStart, durationFrames], [0, 1, 1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
   return <AbsoluteFill style={{ opacity }}>{children}</AbsoluteFill>;
+};
+
+/** Background fill for the held last frame of a Manim clip. Reads the theme
+ *  background color so it matches the composition's AbsoluteFill. */
+const ManimHoldFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { colors } = useTheme();
+  return <AbsoluteFill style={{ backgroundColor: colors.background }}>{children}</AbsoluteFill>;
 };

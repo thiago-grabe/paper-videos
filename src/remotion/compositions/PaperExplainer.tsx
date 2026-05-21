@@ -8,6 +8,7 @@ import {
   type ManimDurations,
   type ManimLastFrames,
 } from './PaperExplainerCore';
+import type { Theme } from '../theme';
 
 /**
  * Offline-render entry. Fetches the per-video JSONs from the bundle's
@@ -20,7 +21,7 @@ import {
  * `assetBaseUrl="/static/<slug>/"`. Both paths therefore exercise the exact
  * same render code (Core).
  */
-export const PaperExplainer: React.FC<{ slug: string }> = () => {
+export const PaperExplainer: React.FC<{ slug: string; theme?: Theme }> = ({ theme }) => {
   const [handle] = React.useState(() => delayRender('Loading manifest'));
   const [data, setData] = React.useState<{
     manifest: ManifestForCore;
@@ -72,6 +73,7 @@ export const PaperExplainer: React.FC<{ slug: string }> = () => {
       manimDurations={data.manimDurations}
       manimLastFrames={data.manimLastFrames}
       assetBaseUrl={base}
+      theme={theme}
     />
   );
 };
