@@ -1,12 +1,24 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, spring, useVideoConfig } from 'remotion';
+import { useTheme } from '../theme';
 
 export const TitleCard: React.FC<{ text: string; subtitle?: string }> = ({ text, subtitle }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, typography, spacing, motion } = useTheme();
 
-  const opacity = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: 'clamp' });
-  const scale = spring({ frame, fps, config: { damping: 18, stiffness: 120, mass: 0.5 } });
+  const opacity = interpolate(frame, [0, motion.titleFadeFrames], [0, 1], {
+    extrapolateRight: 'clamp',
+  });
+  const scale = spring({
+    frame,
+    fps,
+    config: {
+      damping: motion.springDamping,
+      stiffness: motion.springStiffness,
+      mass: motion.springMass,
+    },
+  });
 
   return (
     <AbsoluteFill
@@ -14,18 +26,18 @@ export const TitleCard: React.FC<{ text: string; subtitle?: string }> = ({ text,
         justifyContent: 'center',
         alignItems: 'center',
         flexDirection: 'column',
-        gap: 24,
+        gap: spacing.sectionGap,
         textAlign: 'center',
-        padding: 64,
+        padding: spacing.containerPadding,
         opacity,
       }}
     >
       <div
         style={{
-          color: '#e6edf3',
-          fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
-          fontWeight: 700,
-          fontSize: 96,
+          color: colors.textPrimary,
+          fontFamily: typography.fontFamily,
+          fontWeight: typography.titleWeight,
+          fontSize: typography.titleSize,
           letterSpacing: -1,
           transform: `scale(${0.92 + scale * 0.08})`,
         }}
@@ -35,10 +47,10 @@ export const TitleCard: React.FC<{ text: string; subtitle?: string }> = ({ text,
       {subtitle && (
         <div
           style={{
-            color: '#8b949e',
-            fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+            color: colors.textMuted,
+            fontFamily: typography.fontFamily,
             fontWeight: 400,
-            fontSize: 36,
+            fontSize: typography.subtitleSize,
           }}
         >
           {subtitle}

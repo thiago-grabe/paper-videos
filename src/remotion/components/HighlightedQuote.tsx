@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, useCurrentFrame } from 'remotion';
+import { useTheme, withAlpha, boxShadow } from '../theme';
 
 type BBox = { x: number; y: number; w: number; h: number };
 
@@ -19,6 +20,7 @@ export const HighlightedQuote: React.FC<{
   bbox?: BBox;
 }> = ({ pageSrc, quote, bbox }) => {
   const frame = useCurrentFrame();
+  const { colors, typography, shape } = useTheme();
   const quoteOpacity = interpolate(frame, [10, 28], [0, 1], { extrapolateRight: 'clamp' });
   const dimOpacity = bbox
     ? interpolate(frame, [4, 18], [0, 0.62], { extrapolateRight: 'clamp' })
@@ -28,7 +30,7 @@ export const HighlightedQuote: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: '#0e1117',
+        backgroundColor: colors.background,
         flexDirection: 'row',
         padding: 48,
         gap: 32,
@@ -53,10 +55,10 @@ export const HighlightedQuote: React.FC<{
             position: 'relative',
             height: '100%',
             display: 'inline-block',
-            borderRadius: 12,
+            borderRadius: shape.borderRadius + 4,
             overflow: 'hidden',
-            boxShadow: '0 30px 60px rgba(0,0,0,0.45)',
-            backgroundColor: '#ffffff',
+            boxShadow: boxShadow(shape.shadowStrength),
+            backgroundColor: colors.pageBg,
           }}
         >
           <Img
@@ -72,12 +74,12 @@ export const HighlightedQuote: React.FC<{
                   inset: 0,
                   background: `
                   linear-gradient(to right,
-                    rgba(13,17,23,${dimOpacity}) 0%,
-                    rgba(13,17,23,${dimOpacity}) ${bbox.x * 100}%,
+                    ${withAlpha(colors.background, dimOpacity)} 0%,
+                    ${withAlpha(colors.background, dimOpacity)} ${bbox.x * 100}%,
                     transparent ${bbox.x * 100}%,
                     transparent ${(bbox.x + bbox.w) * 100}%,
-                    rgba(13,17,23,${dimOpacity}) ${(bbox.x + bbox.w) * 100}%,
-                    rgba(13,17,23,${dimOpacity}) 100%
+                    ${withAlpha(colors.background, dimOpacity)} ${(bbox.x + bbox.w) * 100}%,
+                    ${withAlpha(colors.background, dimOpacity)} 100%
                   )
                 `,
                 }}
@@ -89,7 +91,7 @@ export const HighlightedQuote: React.FC<{
                   width: `${bbox.w * 100}%`,
                   top: 0,
                   height: `${bbox.y * 100}%`,
-                  backgroundColor: `rgba(13,17,23,${dimOpacity})`,
+                  backgroundColor: withAlpha(colors.background, dimOpacity),
                 }}
               />
               <div
@@ -99,7 +101,7 @@ export const HighlightedQuote: React.FC<{
                   width: `${bbox.w * 100}%`,
                   top: `${(bbox.y + bbox.h) * 100}%`,
                   bottom: 0,
-                  backgroundColor: `rgba(13,17,23,${dimOpacity})`,
+                  backgroundColor: withAlpha(colors.background, dimOpacity),
                 }}
               />
               <div
@@ -109,9 +111,9 @@ export const HighlightedQuote: React.FC<{
                   top: `${bbox.y * 100}%`,
                   width: `${bbox.w * 100}%`,
                   height: `${bbox.h * 100}%`,
-                  border: `3px solid rgba(255, 216, 102, ${glow})`,
+                  border: `${shape.highlightBorderWidth}px solid ${withAlpha(colors.accent, glow)}`,
                   borderRadius: 6,
-                  boxShadow: `0 0 ${24 * glow}px rgba(255, 216, 102, ${glow * 0.7})`,
+                  boxShadow: `0 0 ${24 * glow}px ${withAlpha(colors.accent, glow * 0.7)}`,
                   pointerEvents: 'none',
                 }}
               />
@@ -122,16 +124,16 @@ export const HighlightedQuote: React.FC<{
       <div
         style={{
           flex: 1,
-          color: '#e6edf3',
-          fontFamily: 'Inter, system-ui, sans-serif',
-          fontSize: 44,
+          color: colors.textPrimary,
+          fontFamily: typography.fontFamily,
+          fontSize: typography.quoteSize,
           lineHeight: 1.35,
-          fontWeight: 500,
+          fontWeight: typography.bodyWeight,
           opacity: quoteOpacity,
           padding: 32,
-          borderLeft: '4px solid #58a6ff',
-          backgroundColor: 'rgba(88, 166, 255, 0.06)',
-          borderRadius: 8,
+          borderLeft: `4px solid ${colors.accentSecondary}`,
+          backgroundColor: withAlpha(colors.accentSecondary, 0.06),
+          borderRadius: shape.borderRadius,
         }}
       >
         “{quote}”

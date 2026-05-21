@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Img } from 'remotion';
+import { useTheme, withAlpha, boxShadow } from '../theme';
 
 type Focus = 'top' | 'center' | 'bottom' | 'all';
 type BBox = { x: number; y: number; w: number; h: number };
@@ -33,11 +34,12 @@ export const PaperPage: React.FC<{
   highlightBBox?: BBox;
   zoom?: boolean;
 }> = ({ src, highlightBBox, zoom }) => {
+  const { colors, shape } = useTheme();
   if (zoom && highlightBBox) {
     return <ZoomedPaperPage src={src} bbox={highlightBBox} />;
   }
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0e1117', padding: 48 }}>
+    <AbsoluteFill style={{ backgroundColor: colors.background, padding: 48 }}>
       <div
         style={{
           width: '100%',
@@ -55,10 +57,10 @@ export const PaperPage: React.FC<{
             position: 'relative',
             height: '92%',
             display: 'inline-block',
-            borderRadius: 8,
+            borderRadius: shape.borderRadius,
             overflow: 'hidden',
-            boxShadow: '0 24px 48px rgba(0,0,0,0.45)',
-            backgroundColor: '#ffffff',
+            boxShadow: boxShadow(shape.shadowStrength),
+            backgroundColor: colors.pageBg,
           }}
         >
           <Img
@@ -97,6 +99,7 @@ export const PaperPage: React.FC<{
  * past what's legible).
  */
 const ZoomedPaperPage: React.FC<{ src: string; bbox: BBox }> = ({ src, bbox }) => {
+  const { colors, shape } = useTheme();
   // Pad the bbox by ~3% of the page so the highlighted text doesn't bleed to
   // the canvas edges. Clamp inside the page so we never expose blank space.
   const PAD = 0.03;
@@ -123,7 +126,7 @@ const ZoomedPaperPage: React.FC<{ src: string; bbox: BBox }> = ({ src, bbox }) =
   const cy = pY + pH / 2;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0e1117', padding: 48, overflow: 'hidden' }}>
+    <AbsoluteFill style={{ backgroundColor: colors.background, padding: 48, overflow: 'hidden' }}>
       <div
         style={{
           width: '100%',
@@ -139,10 +142,10 @@ const ZoomedPaperPage: React.FC<{ src: string; bbox: BBox }> = ({ src, bbox }) =
             position: 'relative',
             height: '92%',
             display: 'inline-block',
-            borderRadius: 8,
+            borderRadius: shape.borderRadius,
             overflow: 'hidden',
-            boxShadow: '0 24px 48px rgba(0,0,0,0.45)',
-            backgroundColor: '#ffffff',
+            boxShadow: boxShadow(shape.shadowStrength),
+            backgroundColor: colors.pageBg,
             transform: `scale(${scale}) translate(${(0.5 - cx) * 100}%, ${(0.5 - cy) * 100}%)`,
             transformOrigin: '50% 50%',
             willChange: 'transform',
@@ -167,37 +170,40 @@ const ZoomedPaperPage: React.FC<{ src: string; bbox: BBox }> = ({ src, bbox }) =
   );
 };
 
-const PageMini: React.FC<{ src: string; bbox: BBox }> = ({ src, bbox }) => (
-  <div
-    style={{
-      position: 'absolute',
-      right: 24,
-      bottom: 24,
-      width: 200,
-      borderRadius: 6,
-      overflow: 'hidden',
-      boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
-      border: '1px solid rgba(255, 216, 102, 0.35)',
-      background: '#ffffff',
-    }}
-  >
-    <div style={{ position: 'relative' }}>
-      <Img src={src} style={{ display: 'block', width: '100%', height: 'auto' }} />
-      <div
-        style={{
-          position: 'absolute',
-          left: `${bbox.x * 100}%`,
-          top: `${bbox.y * 100}%`,
-          width: `${bbox.w * 100}%`,
-          height: `${bbox.h * 100}%`,
-          border: '2px solid rgba(255, 216, 102, 0.95)',
-          borderRadius: 2,
-          pointerEvents: 'none',
-        }}
-      />
+const PageMini: React.FC<{ src: string; bbox: BBox }> = ({ src, bbox }) => {
+  const { colors, shape } = useTheme();
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        right: 24,
+        bottom: 24,
+        width: 200,
+        borderRadius: shape.borderRadius - 2,
+        overflow: 'hidden',
+        boxShadow: `0 8px 24px rgba(0,0,0,${shape.shadowStrength})`,
+        border: `1px solid ${withAlpha(colors.accent, 0.35)}`,
+        background: colors.pageBg,
+      }}
+    >
+      <div style={{ position: 'relative' }}>
+        <Img src={src} style={{ display: 'block', width: '100%', height: 'auto' }} />
+        <div
+          style={{
+            position: 'absolute',
+            left: `${bbox.x * 100}%`,
+            top: `${bbox.y * 100}%`,
+            width: `${bbox.w * 100}%`,
+            height: `${bbox.h * 100}%`,
+            border: `2px solid ${withAlpha(colors.accent, 0.95)}`,
+            borderRadius: 2,
+            pointerEvents: 'none',
+          }}
+        />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * Highlight overlay. With `dimmed=true` (default page mode) the surrounding
@@ -206,11 +212,13 @@ const PageMini: React.FC<{ src: string; bbox: BBox }> = ({ src, bbox }) => (
  * and dimming would hide context the viewer needs to read at high zoom.
  */
 const HighlightOverlay: React.FC<{ bbox: BBox; dimmed: boolean }> = ({ bbox, dimmed }) => {
+  const { colors, shape } = useTheme();
   const dim = 0.55;
   const xPct = bbox.x * 100;
   const yPct = bbox.y * 100;
   const wPct = bbox.w * 100;
   const hPct = bbox.h * 100;
+  const dimColor = withAlpha(colors.background, dim);
 
   return (
     <>
@@ -223,7 +231,7 @@ const HighlightOverlay: React.FC<{ bbox: BBox; dimmed: boolean }> = ({ bbox, dim
               right: 0,
               top: 0,
               height: `${yPct}%`,
-              backgroundColor: `rgba(13,17,23,${dim})`,
+              backgroundColor: dimColor,
             }}
           />
           <div
@@ -233,7 +241,7 @@ const HighlightOverlay: React.FC<{ bbox: BBox; dimmed: boolean }> = ({ bbox, dim
               right: 0,
               top: `${yPct + hPct}%`,
               bottom: 0,
-              backgroundColor: `rgba(13,17,23,${dim})`,
+              backgroundColor: dimColor,
             }}
           />
           <div
@@ -243,7 +251,7 @@ const HighlightOverlay: React.FC<{ bbox: BBox; dimmed: boolean }> = ({ bbox, dim
               width: `${xPct}%`,
               top: `${yPct}%`,
               height: `${hPct}%`,
-              backgroundColor: `rgba(13,17,23,${dim})`,
+              backgroundColor: dimColor,
             }}
           />
           <div
@@ -253,7 +261,7 @@ const HighlightOverlay: React.FC<{ bbox: BBox; dimmed: boolean }> = ({ bbox, dim
               right: 0,
               top: `${yPct}%`,
               height: `${hPct}%`,
-              backgroundColor: `rgba(13,17,23,${dim})`,
+              backgroundColor: dimColor,
             }}
           />
         </>
@@ -266,7 +274,7 @@ const HighlightOverlay: React.FC<{ bbox: BBox; dimmed: boolean }> = ({ bbox, dim
           top: `${yPct}%`,
           width: `${wPct}%`,
           height: `${hPct}%`,
-          border: '3px solid rgba(255, 216, 102, 0.95)',
+          border: `${shape.highlightBorderWidth}px solid ${withAlpha(colors.accent, 0.95)}`,
           borderRadius: 4,
           pointerEvents: 'none',
         }}
