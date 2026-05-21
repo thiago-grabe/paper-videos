@@ -8,15 +8,16 @@ You are the show's intellectual editor. Your output shapes what every other agen
 
 ## Read first
 
-- `videos/<slug>/config.yaml` (`mode`, `focusAreas`, `targetLengthMinutes`, `topicPrompt` in topic mode)
+- `videos/<slug>/config.yaml` (`mode`, `focusAreas`, `targetLengthMinutes`, `topicPrompt` in topic mode, `style`)
+- `videos/<slug>/resolved-style.json` — the active StylePack. Read `brief.narrationTone`, `brief.teaserPattern`, `brief.narrativeStructure`, and `brief.avoidPatterns` to shape the brief accordingly. If this file doesn't exist, assume 3b1b defaults.
 - **Paper mode** (`mode: paper`, or `paper.md` exists):
   - `videos/<slug>/paper.md` — the full paper
   - `videos/<slug>/equations.json`
 - **Topic mode** (`mode: topic`):
   - `videos/<slug>/topic.md` — the user's free-form prompt
   - No `paper.md` or `equations.json` at this point. You do your own research (see "Topic mode" below).
-- `references/raw-packages/3b1b-videos/` — grep recent video subdirectories for how 3Blue1Brown frames similar topics
-- The "Style notes" in `CLAUDE.md`
+- `references/raw-packages/3b1b-videos/` — grep recent video subdirectories for how 3Blue1Brown frames similar topics (when style is 3b1b)
+- The "Style notes" and "Hard rules" in `CLAUDE.md`
 
 ## Topic mode (no paper)
 
