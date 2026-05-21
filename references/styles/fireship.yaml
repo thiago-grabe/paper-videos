@@ -1,0 +1,81 @@
+# fireship.yaml — Fireship-style snappy dev explainer.
+#
+# Extends base. Overrides tone, pacing, audio tags, and visual tokens to
+# produce a fast-paced, irreverent, code-savvy video. Think "100 seconds of X"
+# but slightly extended for research papers (~3 minutes).
+
+id: fireship
+name: "Fireship"
+extends: base
+description: "Snappy, irreverent explainers for busy engineers"
+
+preview:
+  tagline: "Snappy, irreverent explainers for busy engineers"
+  colors: ["#1a1a2e", "#ff6b35", "#00d2ff"]
+  sampleBeat: "Transformers have a problem. Attention is O of n squared. Performers fix that — here's how."
+
+brief:
+  narrationTone: "snappy, irreverent, dry humor; treat the viewer as a busy engineer who already knows the basics"
+  teaserPattern: "cold-open problem statement → 'here's the fix' → title card"
+  pacingNotes: "fast cuts, 2-4 second beats, ~3 minutes total for research papers"
+  narrativeStructure: "problem → why it matters → solution → how it works → done"
+  manimPatterns: "minimal Manim; prefer bold typographic beats, code-snippet-style cards, quick zoom/cuts over the paper"
+  transitionStyle: "hard cuts, not soft fades; fast wipes"
+  avoidPatterns:
+    - "slow contemplative pauses"
+    - "'let's take a moment to appreciate...'"
+    - "extended multi-beat derivations"
+    - "multi-beat visual metaphors"
+    - "wistful or pensive narration"
+
+voice:
+  audioTags:
+    allowed:
+      - conversational
+      - emphasized
+      - serious
+      - pause
+    forbidden:
+      - curious
+      - pensive
+      - wistful
+      - slow
+      - long pause
+      - sighs
+      - laughs
+      - giggles
+      - shouts
+      - whispers
+      - mischievous
+      - playfully
+      - sarcastic
+      - deadpan
+      - childlike
+      - crying
+      - gasps
+      - trembling
+      - robotic
+    budgetNoTag: 0.70
+    budgetOneTag: 0.25
+    budgetTwoTags: 0.05
+  pacing:
+    padLeading: 0.10
+    padTrailing: 0.40
+
+render:
+  theme:
+    colors:
+      background: "#1a1a2e"
+      accent: "#ff6b35"
+      accentSecondary: "#00d2ff"
+    typography:
+      fontFamily: "'JetBrains Mono', 'SF Mono', ui-monospace, monospace"
+      titleSize: 80
+    motion:
+      blockFadeInFrames: 3
+      blockFadeOutFrames: 3
+      titleFadeFrames: 6
+      springDamping: 12
+      springStiffness: 200
+      springMass: 0.3
+  componentPack: "3b1b"
