@@ -1,16 +1,11 @@
 import React from 'react';
 import { AbsoluteFill, Img, Sequence, useCurrentFrame, interpolate } from 'remotion';
 import { type Theme, DEFAULT_THEME, ThemeProvider, useTheme } from '../theme';
+import { getPack, type ComponentPack } from '../component-pack';
+import '../packs/registry'; // ensure all packs are registered
 
-import { TitleCard } from '../components/TitleCard';
-import { PaperPage } from '../components/PaperPage';
-import { HighlightedQuote } from '../components/HighlightedQuote';
-import { EquationCard } from '../components/EquationCard';
-import { ManimClip } from '../components/ManimClip';
 import { Narration } from '../components/Narration';
 import { CaptionBar } from '../components/CaptionBar';
-import { PauseBeat } from '../components/PauseBeat';
-import { AssetImage } from '../components/AssetImage';
 
 type BBox = { x: number; y: number; w: number; h: number };
 
@@ -94,6 +89,8 @@ export type PaperExplainerCoreProps = {
   cacheBustKey?: string | number;
   /** Optional theme override. When omitted, DEFAULT_THEME (current 3b1b values) is used. */
   theme?: Theme;
+  /** ComponentPack id. When omitted, defaults to '3b1b'. */
+  packId?: string;
 };
 
 /**
@@ -115,8 +112,10 @@ export const PaperExplainerCore: React.FC<PaperExplainerCoreProps> = ({
   assetBaseUrl,
   cacheBustKey,
   theme: themeProp,
+  packId,
 }) => {
   const theme = themeProp ?? DEFAULT_THEME;
+  const pack = React.useMemo(() => getPack(packId ?? '3b1b'), [packId]);
   const eqMap = React.useMemo(() => new Map(equations.map((e) => [e.id, e])), [equations]);
   const resolve = React.useCallback(
     (rel: string) => {
@@ -134,25 +133,29 @@ export const PaperExplainerCore: React.FC<PaperExplainerCoreProps> = ({
     <ThemeProvider value={theme}>
       <AbsoluteFill style={{ backgroundColor: theme.colors.background }}>
         {/* Visual layer */}
-        {manifest.visualBlocks.map((block) => (
-          <Sequence
-            key={block.id}
-            from={block.startFrame}
-            durationInFrames={block.durationFrames}
-            name={block.id}
-          >
-            <BlockFade durationFrames={block.durationFrames}>
-              <VisualForBlock
-                block={block}
-                eqMap={eqMap}
-                assets={assets}
-                manimDurations={manimDurations}
-                manimLastFrames={manimLastFrames}
-                resolve={resolve}
-              />
-            </BlockFade>
-          </Sequence>
-        ))}
+        {manifest.visualBlocks.map((block) => {
+          const Transition = pack.BlockTransition ?? BlockFade;
+          return (
+            <Sequence
+              key={block.id}
+              from={block.startFrame}
+              durationInFrames={block.durationFrames}
+              name={block.id}
+            >
+              <Transition durationFrames={block.durationFrames}>
+                <VisualForBlock
+                  block={block}
+                  eqMap={eqMap}
+                  assets={assets}
+                  manimDurations={manimDurations}
+                  manimLastFrames={manimLastFrames}
+                  resolve={resolve}
+                  pack={pack}
+                />
+              </Transition>
+            </Sequence>
+          );
+        })}
         {/* Voice + caption layer. Captions are opt-in per video — see the
             `captions` flag on the manifest, set at /paper-video new time. */}
         {manifest.voice.map((beat) => (
@@ -181,10 +184,12 @@ const VisualForBlock: React.FC<{
   manimDurations: ManimDurations;
   manimLastFrames: ManimLastFrames;
   resolve: (rel: string) => string;
-}> = ({ block, eqMap, assets, manimDurations, manimLastFrames, resolve }) => {
+  pack: ComponentPack;
+}> = ({ block, eqMap, assets, manimDurations, manimLastFrames, resolve, pack }) => {
   // Manim blocks: play mp4 once, then hold its last frame for the rest of the
   // block. No looping — the visual stays still while the voice continues.
   if (block.visual.kind === 'manimClip') {
+    const ManimClipComp = pack.components.manimClip;
     const mp4 = block.visual.mp4;
     const blockFrames = block.durationFrames;
     const mp4Frames = manimDurations[mp4] ?? blockFrames;
@@ -195,7 +200,7 @@ const VisualForBlock: React.FC<{
     return (
       <>
         <Sequence from={0} durationInFrames={playFrames} layout="none">
-          <ManimClip src={resolve(mp4)} />
+          <ManimClipComp src={resolve(mp4)} />
         </Sequence>
         {holdFrames > 0 && lastFrameSrc && (
           <Sequence from={playFrames} durationInFrames={holdFrames} layout="none">
@@ -212,53 +217,66 @@ const VisualForBlock: React.FC<{
   }
 
   const v = block.visual;
+  const props = mapVisualToProps(v, block, eqMap, assets, resolve);
+  if (!props) return null;
+
+  // Look up the component: base kinds from the pack, extra kinds from pack.extraKinds
+  const Component =
+    pack.components[v.kind as keyof typeof pack.components] ??
+    pack.extraKinds?.[v.kind] ??
+    null;
+  if (!Component) return null;
+
+  return <Component {...props} />;
+};
+
+/** Map a Visual union to the component-agnostic props object for its kind. */
+function mapVisualToProps(
+  v: Visual,
+  block: VisualBlock,
+  eqMap: Map<string, Equations[number]>,
+  assets: AssetsIndex,
+  resolve: (rel: string) => string,
+): Record<string, unknown> | null {
   switch (v.kind) {
     case 'titleCard':
-      return <TitleCard text={v.text} subtitle={v.subtitle} />;
+      return { text: v.text, subtitle: v.subtitle };
     case 'paperPage':
-      return (
-        <PaperPage
-          src={resolve(`pages/page-${String(v.pageIdx + 1).padStart(3, '0')}.png`)}
-          focus={v.focus}
-          durationFrames={block.durationFrames}
-          highlightBBox={v.highlightBBox}
-          zoom={v.zoom}
-        />
-      );
+      return {
+        src: resolve(`pages/page-${String(v.pageIdx + 1).padStart(3, '0')}.png`),
+        focus: v.focus,
+        durationFrames: block.durationFrames,
+        highlightBBox: v.highlightBBox,
+        zoom: v.zoom,
+      };
     case 'highlightedQuote':
-      return (
-        <HighlightedQuote
-          pageSrc={resolve(`pages/page-${String(v.pageIdx + 1).padStart(3, '0')}.png`)}
-          quote={v.text}
-          bbox={v.bbox}
-        />
-      );
+      return {
+        pageSrc: resolve(`pages/page-${String(v.pageIdx + 1).padStart(3, '0')}.png`),
+        quote: v.text,
+        bbox: v.bbox,
+      };
     case 'equationCard': {
       const eq = eqMap.get(v.equationId);
-      if (!eq) return <TitleCard text={`(missing equation: ${v.equationId})`} />;
-      return (
-        <EquationCard latex={eq.latex} reveal={v.reveal} durationFrames={block.durationFrames} />
-      );
+      if (!eq) return { text: `(missing equation: ${v.equationId})` }; // fallback to titleCard shape
+      return { latex: eq.latex, reveal: v.reveal, durationFrames: block.durationFrames };
     }
     case 'equationStep': {
       const eq = eqMap.get(v.equationId);
-      if (!eq) return <TitleCard text={`(missing equation: ${v.equationId})`} />;
-      return (
-        <EquationCard latex={eq.latex} reveal="stepwise" durationFrames={block.durationFrames} />
-      );
+      if (!eq) return { text: `(missing equation: ${v.equationId})` };
+      return { latex: eq.latex, reveal: 'stepwise', durationFrames: block.durationFrames };
     }
     case 'image':
     case 'diagram': {
       const asset = assets[v.assetId];
-      if (!asset) return <TitleCard text={`(missing asset: ${v.assetId})`} />;
-      return <AssetImage src={resolve(asset.file)} durationFrames={block.durationFrames} />;
+      if (!asset) return { text: `(missing asset: ${v.assetId})` };
+      return { src: resolve(asset.file), durationFrames: block.durationFrames };
     }
     case 'pause':
-      return <PauseBeat />;
+      return {};
     default:
       return null;
   }
-};
+}
 
 // Soft fade at every visual block's edges. Block content emerges from the
 // background over blockFadeInFrames, sits at full opacity, then dissolves back

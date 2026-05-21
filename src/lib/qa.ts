@@ -63,6 +63,22 @@ function loadStyleTags(slug: string): { forbidden: string[]; allowed: string[] |
 }
 
 /**
+ * Load extra visual kinds from the resolved style for this video.
+ * Returns a Set of kind names the active style supports beyond the base set.
+ */
+function loadStyleExtraKinds(slug: string): Set<string> {
+  try {
+    const p = videoFile(slug, 'resolved-style.json');
+    if (fs.existsSync(p)) {
+      const style = JSON.parse(fs.readFileSync(p, 'utf8'));
+      const extra: string[] = style?.render?.capabilities?.extraKinds ?? [];
+      return new Set(extra);
+    }
+  } catch { /* fall through */ }
+  return new Set();
+}
+
+/**
  * Walk the slug's manifest + filesystem and emit a typed list of QA issues.
  * Deterministic and fast (sub-second on typical manifests). The agentic
  * interpretation lives in `.claude/agents/video-qa.md`, which reads the report
@@ -283,7 +299,12 @@ export function runQa(slug: string): QaReport {
     }
   }
 
-  // ---- Visual blocks: file existence + content sanity + flicker ----
+  // ---- Visual blocks: file existence + content sanity + kind gating + flicker ----
+  const BASE_VISUAL_KINDS = new Set([
+    'titleCard', 'paperPage', 'highlightedQuote', 'equationCard', 'equationStep',
+    'image', 'diagram', 'manimClip', 'pause',
+  ]);
+  const styleExtraKinds = loadStyleExtraKinds(slug);
   const sortedBlocks = [...manifest.visualBlocks].sort((a, b) => a.startFrame - b.startFrame);
   for (let i = 0; i < sortedBlocks.length; i += 1) {
     const block = sortedBlocks[i]!;
@@ -296,6 +317,18 @@ export function runQa(slug: string): QaReport {
         jumpFrame: block.startFrame,
       });
     }
+    // Check that the visual kind is supported by the active style
+    const vKind = block.visual.kind;
+    if (!BASE_VISUAL_KINDS.has(vKind) && !styleExtraKinds.has(vKind)) {
+      issues.push({
+        severity: 'error',
+        kind: 'visual:kind-not-in-style',
+        detail: { block: block.id, visualKind: vKind },
+        message: `${block.id}: visual kind "${vKind}" is not a base kind and not in the active style's extraKinds`,
+        jumpFrame: block.startFrame,
+      });
+    }
+
     issuesForVisual(
       block.visual,
       block.id,
