@@ -240,10 +240,10 @@ async function elevenlabsTTS(args: {
   return { audioMp3, charAlignment };
 }
 
-function readConfigYaml(slug: string): { voice?: string } {
+function readConfigYaml(slug: string): { voice?: string; style?: string; styleOverride?: Record<string, unknown> } {
   const p = videoFile(slug, 'config.yaml');
   if (!fs.existsSync(p)) return {};
-  const data = parseYaml(fs.readFileSync(p, 'utf8')) as { voice?: string };
+  const data = parseYaml(fs.readFileSync(p, 'utf8')) as { voice?: string; style?: string; styleOverride?: Record<string, unknown> };
   return data ?? {};
 }
 
