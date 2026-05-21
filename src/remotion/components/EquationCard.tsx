@@ -1,6 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, continueRender, delayRender, interpolate, useCurrentFrame } from 'remotion';
 import { splitLatex } from '../../lib/split-latex';
+import { useTheme } from '../theme';
 
 /**
  * Renders a LaTeX equation via KaTeX (CDN). For "stepwise" reveal, splits the
@@ -19,6 +20,7 @@ export const EquationCard: React.FC<{
   durationFrames: number;
 }> = ({ latex, reveal, durationFrames }) => {
   const frame = useCurrentFrame();
+  const { colors, spacing } = useTheme();
 
   const lines = reveal === 'stepwise' ? splitLatex(latex) : [latex];
   const perLineFrames = Math.max(8, Math.floor(durationFrames / Math.max(1, lines.length)));
@@ -26,12 +28,12 @@ export const EquationCard: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: '#0e1117',
+        backgroundColor: colors.background,
         justifyContent: 'center',
         alignItems: 'center',
         flexDirection: 'column',
-        gap: 24,
-        padding: 64,
+        gap: spacing.sectionGap,
+        padding: spacing.containerPadding,
       }}
     >
       {lines.map((line, i) => {
@@ -61,6 +63,7 @@ const FIT_W_RATIO = 0.92;
 const MAX_LINE_HEIGHT_RATIO = 0.55;
 
 const MathLine: React.FC<{ latex: string; style?: React.CSSProperties }> = ({ latex, style }) => {
+  const { colors, typography } = useTheme();
   const outerRef = React.useRef<HTMLDivElement>(null);
   const innerRef = React.useRef<HTMLDivElement>(null);
   const katexRef = React.useRef<HTMLDivElement>(null);
@@ -133,8 +136,8 @@ const MathLine: React.FC<{ latex: string; style?: React.CSSProperties }> = ({ la
       <div
         ref={innerRef}
         style={{
-          color: '#e6edf3',
-          fontSize: 56,
+          color: colors.textPrimary,
+          fontSize: typography.equationSize,
           lineHeight: 1.3,
           transform: `scale(${scale})`,
           transformOrigin: 'center center',

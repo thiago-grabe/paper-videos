@@ -38,7 +38,8 @@ const program = new Command()
     'target video length in minutes (the critic uses this when planning acts)',
     (v) => Number.parseInt(v, 10),
     12,
-  );
+  )
+  .option('--style <id>', 'StylePack id from references/styles/', '3b1b');
 
 program.parse();
 const opts = program.opts<{
@@ -46,6 +47,7 @@ const opts = program.opts<{
   voice: string;
   captions: boolean;
   targetMinutes: number;
+  style: string;
 }>();
 const [topic, slugArg] = program.args as [string, string | undefined];
 
@@ -58,7 +60,7 @@ const slug = slugArg ?? slugFromTitle(topic);
 
 ensureVideoDir(slug);
 writeTopicMd(slug, topic, opts.force);
-writeConfigYaml(slug, topic, opts.voice, opts.captions, opts.targetMinutes, opts.force);
+writeConfigYaml(slug, topic, opts.voice, opts.captions, opts.targetMinutes, opts.style, opts.force);
 
 if (!manifestExists(slug)) {
   writeManifest(
@@ -100,6 +102,7 @@ function writeConfigYaml(
   voice: string,
   captions: boolean,
   targetMinutes: number,
+  style: string,
   force: boolean,
 ): void {
   const cfgPath = videoFile(slug, 'config.yaml');
@@ -113,6 +116,7 @@ function writeConfigYaml(
     paperTitle: topic,
     voice,
     captions,
+    style,
     targetLengthMinutes: targetMinutes,
     focusAreas: [] as string[],
     resolution: { width: 1920, height: 1080 },

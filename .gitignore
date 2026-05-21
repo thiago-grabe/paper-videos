@@ -34,6 +34,10 @@ videos/*/output.*
 videos/*/.cache/
 videos/*/qa-report.json
 
+# Style preview renders (derivable, regenerated on demand)
+references/styles/previews/*.mp4
+references/styles/previews/*.png
+
 # Manim caches anywhere
 media/
 

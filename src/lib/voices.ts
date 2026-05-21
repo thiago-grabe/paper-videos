@@ -28,6 +28,29 @@ export function loadVoices(): z.infer<typeof VoicesFile> {
   return VoicesFile.parse(raw);
 }
 
+import type { VoiceLayer } from './style.js';
+
+/**
+ * Resolve a voice alias with optional StylePack voice-layer overrides.
+ * The style's `defaultVoice` replaces the alias if set; `settings` fields
+ * are merged over the base voice (voices.yaml is never mutated).
+ */
+export function resolveVoiceWithStyle(
+  alias: string,
+  styleVoice?: VoiceLayer,
+): VoiceSettings {
+  const effectiveAlias = styleVoice?.defaultVoice ?? alias;
+  const base = resolveVoice(effectiveAlias);
+  if (!styleVoice?.settings) return base;
+  return {
+    ...base,
+    ...(styleVoice.settings.stability !== undefined && { stability: styleVoice.settings.stability }),
+    ...(styleVoice.settings.similarity_boost !== undefined && { similarity_boost: styleVoice.settings.similarity_boost }),
+    ...(styleVoice.settings.style !== undefined && { style: styleVoice.settings.style }),
+    ...(styleVoice.settings.use_speaker_boost !== undefined && { use_speaker_boost: styleVoice.settings.use_speaker_boost }),
+  };
+}
+
 export function resolveVoice(alias: string): VoiceSettings {
   const cat = loadVoices();
   const aliasOrDefault = alias && alias.length > 0 ? alias : cat.default_voice;

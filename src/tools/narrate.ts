@@ -30,7 +30,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { ensureSubdir, videoFile } from '../lib/paths.js';
-import { resolveVoice } from '../lib/voices.js';
+import { resolveVoice, resolveVoiceWithStyle } from '../lib/voices.js';
+import { resolveStyle } from '../lib/style.js';
 import { parseScript, narratedBeats } from '../lib/script.js';
 import {
   charsToWords,
@@ -74,8 +75,6 @@ const opts = program.opts<{
   padLeading: string;
   padTrailing: string;
 }>();
-const padLeading = Math.max(0, parseFloat(opts.padLeading));
-const padTrailing = Math.max(0, parseFloat(opts.padTrailing));
 const [slug, beatArg] = program.args as [string, string | undefined];
 
 const apiKey = process.env['ELEVENLABS_API_KEY'];
@@ -85,10 +84,28 @@ if (!apiKey) {
 }
 
 const cfg = readConfigYaml(slug);
+const style = resolveStyle({ style: cfg.style, styleOverride: cfg.styleOverride });
+
+// Pacing: CLI flags take precedence → style pacing → hardcoded defaults.
+// We detect "user explicitly passed a CLI flag" by checking if the parsed
+// value differs from the hardcoded default string.
+const cliLeading = parseFloat(opts.padLeading);
+const cliTrailing = parseFloat(opts.padTrailing);
+const padLeading = Math.max(0,
+  opts.padLeading !== String(DEFAULT_PAD_LEADING_SEC)
+    ? cliLeading
+    : style.voice?.pacing?.padLeading ?? DEFAULT_PAD_LEADING_SEC,
+);
+const padTrailing = Math.max(0,
+  opts.padTrailing !== String(DEFAULT_PAD_TRAILING_SEC)
+    ? cliTrailing
+    : style.voice?.pacing?.padTrailing ?? DEFAULT_PAD_TRAILING_SEC,
+);
+
 const script = parseScript(slug);
 const allNarrated = narratedBeats(script);
 const voiceAlias = script.frontmatter.voice ?? cfg.voice ?? 'pharaoh';
-const voice = resolveVoice(voiceAlias);
+const voice = resolveVoiceWithStyle(voiceAlias, style.voice);
 
 const targets = opts.all || !beatArg ? allNarrated.map((b) => b.id) : [beatArg];
 
@@ -240,10 +257,10 @@ async function elevenlabsTTS(args: {
   return { audioMp3, charAlignment };
 }
 
-function readConfigYaml(slug: string): { voice?: string } {
+function readConfigYaml(slug: string): { voice?: string; style?: string; styleOverride?: Record<string, unknown> } {
   const p = videoFile(slug, 'config.yaml');
   if (!fs.existsSync(p)) return {};
-  const data = parseYaml(fs.readFileSync(p, 'utf8')) as { voice?: string };
+  const data = parseYaml(fs.readFileSync(p, 'utf8')) as { voice?: string; style?: string; styleOverride?: Record<string, unknown> };
   return data ?? {};
 }
 

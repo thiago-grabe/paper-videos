@@ -2,6 +2,8 @@ import React from 'react';
 import { navigate } from '../router';
 import { uploadPdf, deriveSlug } from '../api';
 import { setAutoDispatch } from '../autoDispatch';
+import { StylePicker } from './StylePicker';
+import { useStyleStore } from '../stores/styleStore';
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -34,6 +36,10 @@ export const NewProjectDialog: React.FC<{
   const [dragOver, setDragOver] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+  // Style state
+  const [selectedStyle, setSelectedStyle] = React.useState('3b1b');
+  const { styles, loaded: stylesLoaded, fetchStyles } = useStyleStore();
+
   // Shared state
   const [slug, setSlug] = React.useState('');
   const [slugTouched, setSlugTouched] = React.useState(false);
@@ -45,7 +51,8 @@ export const NewProjectDialog: React.FC<{
 
   React.useEffect(() => {
     if (mode === 'source') sourceInputRef.current?.focus();
-  }, [mode]);
+    if (!stylesLoaded) fetchStyles();
+  }, [mode, stylesLoaded, fetchStyles]);
 
   // Derive slug from source (debounced).
   const deriveTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -181,7 +188,7 @@ export const NewProjectDialog: React.FC<{
           border: '1px solid var(--border)',
           borderRadius: 12,
           padding: 24,
-          width: 'min(540px, 92%)',
+          width: 'min(680px, 92%)',
         }}
       >
         <h2 style={{ margin: '0 0 6px 0', fontSize: 18 }}>New video</h2>
@@ -365,6 +372,13 @@ export const NewProjectDialog: React.FC<{
             }}
           >
             {error}
+          </div>
+        )}
+
+        {/* Style picker */}
+        {stylesLoaded && styles.length > 0 && (
+          <div style={{ marginTop: 18 }}>
+            <StylePicker styles={styles} selected={selectedStyle} onSelect={setSelectedStyle} />
           </div>
         )}
 

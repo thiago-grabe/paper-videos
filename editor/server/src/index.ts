@@ -14,6 +14,7 @@ import { filesRouter } from './routes/files.js';
 import { renderRouter } from './routes/render.js';
 import { chatImagesRouter } from './routes/chat-images.js';
 import { uploadPdfRouter } from './routes/upload-pdf.js';
+import { stylesRouter } from './routes/styles.js';
 import { attachWs } from './ws.js';
 import { startWatcher } from './watch.js';
 
@@ -59,6 +60,8 @@ app.use('/api/projects', renderRouter);
 app.use('/api/projects', chatImagesRouter);
 // POST /api/projects/upload-pdf — browser PDF upload for new projects
 app.use('/api/projects', uploadPdfRouter);
+// /api/styles — style listing, CRUD, fork, preview
+app.use('/api/styles', stylesRouter);
 
 // Global error handler — catch any unhandled route error and return 500
 // instead of letting the request hang indefinitely.
