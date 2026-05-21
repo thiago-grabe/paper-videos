@@ -1,5 +1,7 @@
 import React from 'react';
 import { navigate } from '../router';
+import { StylePicker } from './StylePicker';
+import { useStyleStore } from '../stores/styleStore';
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -17,11 +19,14 @@ export const NewProjectDialog: React.FC<{
 }> = ({ existingSlugs, onClose }) => {
   const [slug, setSlug] = React.useState(() => suggestSlug(existingSlugs));
   const [touched, setTouched] = React.useState(false);
+  const [selectedStyle, setSelectedStyle] = React.useState('3b1b');
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const { styles, loaded, fetchStyles } = useStyleStore();
 
   React.useEffect(() => {
     inputRef.current?.select();
-  }, []);
+    if (!loaded) fetchStyles();
+  }, [loaded, fetchStyles]);
 
   const slugError = (() => {
     if (!touched) return null;
@@ -60,7 +65,7 @@ export const NewProjectDialog: React.FC<{
           border: '1px solid var(--border)',
           borderRadius: 12,
           padding: 24,
-          width: 'min(520px, 92%)',
+          width: 'min(680px, 92%)',
         }}
       >
         <h2 style={{ margin: '0 0 6px 0', fontSize: 18 }}>New video</h2>
@@ -115,6 +120,11 @@ export const NewProjectDialog: React.FC<{
         >
           {slugError ?? `→ videos/${slug || '<slug>'}/`}
         </div>
+        {loaded && styles.length > 0 && (
+          <div style={{ marginTop: 18 }}>
+            <StylePicker styles={styles} selected={selectedStyle} onSelect={setSelectedStyle} />
+          </div>
+        )}
         <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
           <button
             type="button"

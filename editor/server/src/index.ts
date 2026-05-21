@@ -12,6 +12,7 @@ import { qaRouter } from './routes/qa.js';
 import { filesRouter } from './routes/files.js';
 import { renderRouter } from './routes/render.js';
 import { chatImagesRouter } from './routes/chat-images.js';
+import { stylesRouter } from './routes/styles.js';
 import { attachWs } from './ws.js';
 import { startWatcher } from './watch.js';
 
@@ -55,6 +56,8 @@ app.use('/api/projects', filesRouter);
 app.use('/api/projects', renderRouter);
 // POST /api/projects/:slug/chat-images — drag-drop / paste / player-crop uploads
 app.use('/api/projects', chatImagesRouter);
+// /api/styles — style listing, CRUD, fork, preview
+app.use('/api/styles', stylesRouter);
 
 // Backwards compat for older clients still hitting /api/slugs.
 app.use('/api/slugs', projectsRouter);
