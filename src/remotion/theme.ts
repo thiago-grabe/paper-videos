@@ -23,7 +23,7 @@ export const ThemeSchema = z.object({
     accentSecondary: z.string().default('#58a6ff'),
     /** Paper page / zoomed page content background. */
     pageBg: z.string().default('#ffffff'),
-  }),
+  }).default({}),
 
   typography: z.object({
     /** Primary font stack. */
@@ -42,7 +42,7 @@ export const ThemeSchema = z.object({
     titleWeight: z.number().default(700),
     /** Body / quote / caption default weight. */
     bodyWeight: z.number().default(500),
-  }),
+  }).default({}),
 
   spacing: z.object({
     /** Primary container padding (TitleCard, EquationCard). */
@@ -57,7 +57,7 @@ export const ThemeSchema = z.object({
     captionPaddingX: z.number().default(32),
     /** Caption pill vertical padding. */
     captionPaddingY: z.number().default(20),
-  }),
+  }).default({}),
 
   shape: z.object({
     /** Base border radius (pages, images, zoomed pages). */
@@ -68,7 +68,7 @@ export const ThemeSchema = z.object({
     highlightBorderWidth: z.number().default(3),
     /** Box-shadow alpha multiplier. 0 = flat, 1 = deep shadows. */
     shadowStrength: z.number().default(0.45),
-  }),
+  }).default({}),
 
   motion: z.object({
     /** Visual block fade-in duration in frames (@ 30fps: 8 ≈ 0.27s). */
@@ -85,7 +85,7 @@ export const ThemeSchema = z.object({
     springMass: z.number().default(0.5),
     /** CaptionBar per-word activation fade window in frames. */
     captionFadeFrames: z.number().default(3),
-  }),
+  }).default({}),
 });
 
 export type Theme = z.infer<typeof ThemeSchema>;
