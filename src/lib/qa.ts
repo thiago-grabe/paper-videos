@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { parse as parseYaml } from 'yaml';
 import { videoDir, videoFile } from './paths.js';
 import { readManifest, type Manifest, type Visual } from './manifest.js';
 import { isLatexBalanced, splitLatex } from './split-latex.js';
@@ -27,7 +28,7 @@ export type QaReport = {
   bySeverity: Record<Severity, number>;
 };
 
-const FORBIDDEN_TAGS = [
+const DEFAULT_FORBIDDEN_TAGS = [
   'laughs',
   'giggles',
   'shouts',
@@ -44,6 +45,40 @@ const FORBIDDEN_TAGS = [
 ];
 
 /**
+ * Load forbidden + allowed tags from the resolved style for this video.
+ * Falls back to the hardcoded default if no resolved-style.json exists.
+ */
+function loadStyleTags(slug: string): { forbidden: string[]; allowed: string[] | null } {
+  try {
+    const p = videoFile(slug, 'resolved-style.json');
+    if (fs.existsSync(p)) {
+      const style = JSON.parse(fs.readFileSync(p, 'utf8'));
+      return {
+        forbidden: style?.voice?.audioTags?.forbidden ?? DEFAULT_FORBIDDEN_TAGS,
+        allowed: style?.voice?.audioTags?.allowed ?? null,
+      };
+    }
+  } catch { /* fall through */ }
+  return { forbidden: DEFAULT_FORBIDDEN_TAGS, allowed: null };
+}
+
+/**
+ * Load extra visual kinds from the resolved style for this video.
+ * Returns a Set of kind names the active style supports beyond the base set.
+ */
+function loadStyleExtraKinds(slug: string): Set<string> {
+  try {
+    const p = videoFile(slug, 'resolved-style.json');
+    if (fs.existsSync(p)) {
+      const style = JSON.parse(fs.readFileSync(p, 'utf8'));
+      const extra: string[] = style?.render?.capabilities?.extraKinds ?? [];
+      return new Set(extra);
+    }
+  } catch { /* fall through */ }
+  return new Set();
+}
+
+/**
  * Walk the slug's manifest + filesystem and emit a typed list of QA issues.
  * Deterministic and fast (sub-second on typical manifests). The agentic
  * interpretation lives in `.claude/agents/video-qa.md`, which reads the report
@@ -51,6 +86,7 @@ const FORBIDDEN_TAGS = [
  */
 export function runQa(slug: string): QaReport {
   const manifest = readManifest(slug);
+  const styleTags = loadStyleTags(slug);
   const issues: QaIssue[] = [];
   const fps = manifest.fps;
   const dir = videoDir(slug);
@@ -232,21 +268,43 @@ export function runQa(slug: string): QaReport {
 
     // Forbidden audio tag check.
     if (beat.text) {
-      for (const tag of FORBIDDEN_TAGS) {
+      for (const tag of styleTags.forbidden) {
         if (beat.text.toLowerCase().includes(`[${tag}]`)) {
           issues.push({
             severity: 'warning',
             kind: 'tag:forbidden',
             detail: { beat: beat.id, tag },
-            message: `${beat.id}: uses [${tag}] — theatrical tag, undermines academic credibility`,
+            message: `${beat.id}: uses [${tag}] — forbidden by the active style`,
             jumpFrame: beat.startFrame,
           });
+        }
+      }
+      // Check tags against the style's allowed set (if defined)
+      if (styleTags.allowed) {
+        const tagRe = /\[([^\]]+)\]/g;
+        let match: RegExpExecArray | null;
+        while ((match = tagRe.exec(beat.text)) !== null) {
+          const usedTag = match[1]!.toLowerCase();
+          if (!styleTags.allowed.includes(usedTag) && !styleTags.forbidden.includes(usedTag)) {
+            issues.push({
+              severity: 'warning',
+              kind: 'tag:not-in-style',
+              detail: { beat: beat.id, tag: usedTag },
+              message: `${beat.id}: uses [${usedTag}] — not in the active style's allowed tag set`,
+              jumpFrame: beat.startFrame,
+            });
+          }
         }
       }
     }
   }
 
-  // ---- Visual blocks: file existence + content sanity + flicker ----
+  // ---- Visual blocks: file existence + content sanity + kind gating + flicker ----
+  const BASE_VISUAL_KINDS = new Set([
+    'titleCard', 'paperPage', 'highlightedQuote', 'equationCard', 'equationStep',
+    'image', 'diagram', 'manimClip', 'pause',
+  ]);
+  const styleExtraKinds = loadStyleExtraKinds(slug);
   const sortedBlocks = [...manifest.visualBlocks].sort((a, b) => a.startFrame - b.startFrame);
   for (let i = 0; i < sortedBlocks.length; i += 1) {
     const block = sortedBlocks[i]!;
@@ -259,6 +317,18 @@ export function runQa(slug: string): QaReport {
         jumpFrame: block.startFrame,
       });
     }
+    // Check that the visual kind is supported by the active style
+    const vKind = block.visual.kind;
+    if (!BASE_VISUAL_KINDS.has(vKind) && !styleExtraKinds.has(vKind)) {
+      issues.push({
+        severity: 'error',
+        kind: 'visual:kind-not-in-style',
+        detail: { block: block.id, visualKind: vKind },
+        message: `${block.id}: visual kind "${vKind}" is not a base kind and not in the active style's extraKinds`,
+        jumpFrame: block.startFrame,
+      });
+    }
+
     issuesForVisual(
       block.visual,
       block.id,

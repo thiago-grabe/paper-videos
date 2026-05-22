@@ -25,13 +25,16 @@
     "migrate-manifest-v2": "tsx src/tools/migrate-manifest-v2.ts",
     "sync-manifest": "tsx src/tools/sync-manifest.ts",
     "qa": "tsx src/tools/qa.ts",
+    "list-styles": "tsx src/tools/list-styles.ts",
+    "fork-style": "tsx src/tools/fork-style.ts",
+    "preview-style": "tsx src/tools/preview-style.ts",
     "remotion:studio": "remotion studio src/remotion/index.ts",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "npm run format:check && npm run typecheck",
     "editor:server": "tsx watch editor/server/src/index.ts",
-    "editor:client": "vite editor/client --port 5173",
+    "editor:client": "vite editor/client",
     "editor:dev": "concurrently -n server,client -c blue,green \"npm run editor:server\" \"npm run editor:client\""
   },
   "dependencies": {

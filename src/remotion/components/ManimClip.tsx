@@ -1,13 +1,15 @@
 import React from 'react';
 import { AbsoluteFill, OffthreadVideo } from 'remotion';
+import { useTheme } from '../theme';
 
 /**
  * Plays a Manim-rendered mp4. Uses OffthreadVideo (Rust-decoded) for stable
  * deterministic frame extraction during render.
  */
 export const ManimClip: React.FC<{ src: string }> = ({ src }) => {
+  const { colors } = useTheme();
   return (
-    <AbsoluteFill style={{ backgroundColor: '#0e1117' }}>
+    <AbsoluteFill style={{ backgroundColor: colors.background }}>
       <OffthreadVideo
         src={src}
         muted

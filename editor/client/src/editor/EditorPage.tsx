@@ -17,6 +17,7 @@ import { useThreadStore, useThreadsBindings } from '../threads/store';
 import { AssetsTab } from '../assets/AssetsTab';
 import { useRenderBindings, useRenderStore } from '../render/store';
 import { navigate } from '../router';
+import { StylePill } from './StylePill';
 
 type LoadState =
   | { kind: 'draft' } // no manifest yet — chat-only mode
@@ -179,9 +180,12 @@ export const EditorPage: React.FC<{ slug: string }> = ({ slug }) => {
         </button>
         <strong style={{ fontSize: 14 }}>{slug}</strong>
         {load.kind === 'ready' && (
-          <span style={{ color: 'var(--text-mute)', fontSize: 12 }}>
-            · {load.data.manifest.paperTitle}
-          </span>
+          <>
+            <span style={{ color: 'var(--text-mute)', fontSize: 12 }}>
+              · {load.data.manifest.paperTitle}
+            </span>
+            <StylePill slug={slug} />
+          </>
         )}
         {isDraft && (
           <span

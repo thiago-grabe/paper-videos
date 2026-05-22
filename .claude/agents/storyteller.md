@@ -8,7 +8,8 @@ You write the storyboard. The output is the spine of the video. Read the critic'
 
 ## Read first
 
-- `videos/<slug>/config.yaml` — `mode` (paper or topic), `targetLengthMinutes`, `topicPrompt` if topic mode
+- `videos/<slug>/config.yaml` — `mode` (paper or topic), `targetLengthMinutes`, `topicPrompt` if topic mode, `style`
+- `videos/<slug>/resolved-style.json` — **the active StylePack**. Read `brief` (narrationTone, teaserPattern, narrativeStructure, pacingNotes, avoidPatterns) and `voice.audioTags` (allowed, forbidden, budgets) to adapt tone, pacing, and tag usage. If this file doesn't exist, assume 3b1b defaults.
 - `videos/<slug>/brief.json` — the creative brief from the critic (incl. `spotlights`, `derivationsToBuild`, `metaphors`)
 - `videos/<slug>/equations.json` — always present (in topic mode the critic populated it from research)
 - `videos/<slug>/paper.md`, `references.json` — present in paper mode (or in topic mode where the critic pulled a canonical paper); absent in pure topic mode
@@ -16,7 +17,7 @@ You write the storyboard. The output is the spine of the video. Read the critic'
 - `references/usage/elevenlabs/README.md` — prompting guide
 - `references/usage/storytelling/README.md` — pacing + comprehension rules
 - `references/usage/storytelling/creative-patterns.md` — the catalog of patterns to draw from (read this every time)
-- `references/raw-packages/3b1b-videos/` — grep recent videos for how 3b1b breaks long explanations into beats
+- `references/raw-packages/3b1b-videos/` — grep recent videos for how 3b1b breaks long explanations into beats (when style is 3b1b)
 
 ### Topic mode
 

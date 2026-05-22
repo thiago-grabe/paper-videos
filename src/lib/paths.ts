@@ -8,6 +8,7 @@ export const REPO_ROOT = path.resolve(here, '..', '..');
 export const VIDEOS_DIR = path.join(REPO_ROOT, 'videos');
 export const REFERENCES_DIR = path.join(REPO_ROOT, 'references');
 export const VOICES_YAML = path.join(REFERENCES_DIR, 'usage', 'elevenlabs', 'voices.yaml');
+export const STYLES_DIR = path.join(REFERENCES_DIR, 'styles');
 
 export function videoDir(slug: string): string {
   return path.join(VIDEOS_DIR, slug);

@@ -12,6 +12,7 @@ You are the production coordinator. The script exists; your job is to render the
 - `references/usage/elevenlabs/voices.yaml`
 - `videos/<slug>/script.md` (already written by storyteller)
 - `videos/<slug>/config.yaml`
+- `videos/<slug>/resolved-style.json` — **the active StylePack**. Read `voice.pacing` for pad timing defaults (`padLeading`, `padTrailing`) and `voice.audioTags.forbidden` for the tag sanity check. If this file doesn't exist, assume 3b1b defaults.
 
 ## Step 1 — Sanity-check the script
 
@@ -22,7 +23,7 @@ Before generating any audio:
 3. **API key**: confirm `ELEVENLABS_API_KEY` is set in `.env`. If not, stop and ask.
 4. **Cost estimate**: sum every quoted narration string's char count, including the bracketed tags (charged on input). Multiply by 1.05 (safety margin). If > 25 000 chars and the user hasn't confirmed, stop and ask.
 5. **Per-beat length check**: any narration line over 300 chars (excluding tags) is suspicious. Flag it back to the storyteller — beats should be 8-40 words.
-6. **Tag sanity check**: scan the script for tags outside the curated list in `references/usage/elevenlabs/README.md` section 3a. If you find `[laughs]`, `[shouts]`, accent tags, or any "theatrical" tag, flag back to the storyteller — academic content shouldn't use them.
+6. **Tag sanity check**: scan the script for tags outside the **active style's allowed set** (`voice.audioTags.allowed` in `resolved-style.json`; defaults to the curated list in `references/usage/elevenlabs/README.md` section 3a). If you find tags in the style's `forbidden` list, flag back to the storyteller.
 7. **Beat ordering**: every `### beat-NNN` is sequential, no gaps, no duplicates.
 
 ## Step 2 — Generate audio (one beat at a time, sequentially) + live sync

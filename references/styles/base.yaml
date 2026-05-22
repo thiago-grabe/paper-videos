@@ -1,0 +1,116 @@
+# base.yaml — Default theme tokens for paper-videos.
+#
+# Every token has a sensible default. Styles extend this via `extends: base`
+# and override only what differs. If a token is omitted in a child style,
+# the base value applies.
+#
+# These values are the exact literals extracted from the 8 Remotion components
+# during Phase 0 of the StylePack refactor. They match DEFAULT_THEME in
+# src/remotion/theme.ts 1:1.
+
+id: base
+name: Base
+description: Neutral defaults — starting point for custom styles
+
+preview:
+  tagline: "Neutral defaults — starting point for custom styles"
+  colors: ["#0e1117", "#ffd866", "#58a6ff"]
+
+# ---------------------------------------------------------------------------
+# brief — LLM-facing directives (injected into agent prompts)
+# Populated in Phase 1; placeholder structure here.
+# ---------------------------------------------------------------------------
+brief:
+  narrationTone: "clear, measured, educational"
+  teaserPattern: "hook → stakes → open-loop question → title card"
+  pacingNotes: "moderate tempo, deliberate pacing with breathing room"
+  narrativeStructure: "teaser → why care → setup → core explanation → implications → closing"
+  transitionStyle: "soft fades through background"
+  avoidPatterns: []
+
+# ---------------------------------------------------------------------------
+# voice — ElevenLabs overrides
+# Populated in Phase 1/2; placeholder structure here.
+# ---------------------------------------------------------------------------
+voice:
+  audioTags:
+    allowed:
+      - curious
+      - calm
+      - serious
+      - conversational
+      - pensive
+      - emphasized
+      - wistful
+      - pause
+      - long pause
+      - slow
+      - sighs
+    forbidden:
+      - laughs
+      - giggles
+      - shouts
+      - whispers
+      - mischievous
+      - playfully
+      - sarcastic
+      - deadpan
+      - childlike
+      - crying
+      - gasps
+      - trembling
+      - robotic
+    budgetNoTag: 0.60
+    budgetOneTag: 0.30
+    budgetTwoTags: 0.10
+  pacing:
+    padLeading: 0.25
+    padTrailing: 0.90
+
+# ---------------------------------------------------------------------------
+# render — deterministic visual tokens
+# ---------------------------------------------------------------------------
+render:
+  theme:
+    colors:
+      background: "#0e1117"
+      textPrimary: "#e6edf3"
+      textMuted: "#8b949e"
+      accent: "#ffd866"
+      accentSecondary: "#58a6ff"
+      pageBg: "#ffffff"
+
+    typography:
+      fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+      titleSize: 96
+      subtitleSize: 36
+      quoteSize: 44
+      equationSize: 56
+      captionSize: 36
+      titleWeight: 700
+      bodyWeight: 500
+
+    spacing:
+      containerPadding: 64
+      sectionGap: 24
+      captionPaddingBottom: 56
+      captionMaxWidth: "72%"
+      captionPaddingX: 32
+      captionPaddingY: 20
+
+    shape:
+      borderRadius: 8
+      captionRadius: 16
+      highlightBorderWidth: 3
+      shadowStrength: 0.45
+
+    motion:
+      blockFadeInFrames: 8
+      blockFadeOutFrames: 9
+      titleFadeFrames: 12
+      springDamping: 18
+      springStiffness: 120
+      springMass: 0.5
+      captionFadeFrames: 3
+
+  componentPack: "3b1b"

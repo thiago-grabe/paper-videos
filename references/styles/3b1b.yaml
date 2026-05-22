@@ -1,0 +1,69 @@
+# 3b1b.yaml — 3Blue1Brown style.
+#
+# Extends base and overrides nothing in render.theme — the base defaults ARE
+# the 3b1b values (extracted from the original hardcoded components). This
+# file exists so that `style: 3b1b` resolves to a named pack with its own
+# brief and voice personality, distinct from the neutral base.
+
+id: 3b1b
+name: "3Blue1Brown"
+extends: base
+description: "Curious, reflective, builds slowly to insight — the signature 3Blue1Brown style"
+
+preview:
+  tagline: "Curious, reflective, builds slowly to insight"
+  colors: ["#0e1117", "#ffd866", "#58a6ff"]
+  sampleBeat: "[curious] What if I told you that attention — yes, the same mechanism behind every modern language model — can be understood through a single, elegant equation?"
+
+brief:
+  narrationTone: "curious, reflective, builds slowly to insight; treat the viewer as intelligent but not yet expert"
+  teaserPattern: "hook → stakes → open-loop question → title card as payoff"
+  pacingNotes: "slow and deliberate; each beat earns its screen time; derivations get extra breathing room"
+  narrativeStructure: "teaser → why care → setup → core derivation → implications → closing"
+  manimPatterns: "held tableau with self.wait(1.5); LaggedStart for staggered reveals; color-coded variables via set_color_by_tex; no FadeOut at scene end"
+  transitionStyle: "soft fades through dark-navy background; single-canvas doctrine"
+  avoidPatterns:
+    - "rushed pacing"
+    - "hard cuts between blocks"
+    - "generic openers like 'This paper introduces...'"
+    - "theatrical audio tags"
+
+voice:
+  audioTags:
+    allowed:
+      - curious
+      - calm
+      - serious
+      - conversational
+      - pensive
+      - emphasized
+      - wistful
+      - pause
+      - long pause
+      - slow
+      - sighs
+    forbidden:
+      - laughs
+      - giggles
+      - shouts
+      - whispers
+      - mischievous
+      - playfully
+      - sarcastic
+      - deadpan
+      - childlike
+      - crying
+      - gasps
+      - trembling
+      - robotic
+    budgetNoTag: 0.60
+    budgetOneTag: 0.30
+    budgetTwoTags: 0.10
+  pacing:
+    padLeading: 0.25
+    padTrailing: 0.90
+
+# render.theme is empty — all tokens inherit from base, which ARE the 3b1b values.
+render:
+  theme: {}
+  componentPack: "3b1b"

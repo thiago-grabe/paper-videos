@@ -8,6 +8,7 @@ import {
   type ManimDurations,
   type ManimLastFrames,
 } from './PaperExplainerCore';
+import type { Theme } from '../theme';
 
 /**
  * Offline-render entry. Fetches the per-video JSONs from the bundle's
@@ -19,8 +20,12 @@ import {
  * JSONs over HTTP and mounts `<PaperExplainerCore>` directly with
  * `assetBaseUrl="/static/<slug>/"`. Both paths therefore exercise the exact
  * same render code (Core).
+ *
+ * Theme resolution: if a `theme` prop is passed, it's used directly. Otherwise,
+ * tries to load `theme.json` from the public dir (written by preview-style or
+ * a style-aware render). Falls back to undefined (→ DEFAULT_THEME in Core).
  */
-export const PaperExplainer: React.FC<{ slug: string }> = () => {
+export const PaperExplainer: React.FC<{ slug: string; theme?: Theme }> = ({ theme: themeProp }) => {
   const [handle] = React.useState(() => delayRender('Loading manifest'));
   const [data, setData] = React.useState<{
     manifest: ManifestForCore;
@@ -28,11 +33,12 @@ export const PaperExplainer: React.FC<{ slug: string }> = () => {
     assets: AssetsIndex;
     manimDurations: ManimDurations;
     manimLastFrames: ManimLastFrames;
+    theme?: Theme;
   } | null>(null);
 
   React.useEffect(() => {
     (async () => {
-      const [m, e, a, d, lf] = await Promise.all([
+      const [m, e, a, d, lf, t] = await Promise.all([
         fetch(staticFile('manifest.json')).then((r) => r.json()),
         fetch(staticFile('equations.json'))
           .then((r) => (r.ok ? r.json() : []))
@@ -46,6 +52,9 @@ export const PaperExplainer: React.FC<{ slug: string }> = () => {
         fetch(staticFile('manim-last-frames.json'))
           .then((r) => (r.ok ? r.json() : {}))
           .catch(() => ({})),
+        fetch(staticFile('theme.json'))
+          .then((r) => (r.ok ? r.json() : undefined))
+          .catch(() => undefined),
       ]);
       setData({
         manifest: m as ManifestForCore,
@@ -53,6 +62,7 @@ export const PaperExplainer: React.FC<{ slug: string }> = () => {
         assets: a as AssetsIndex,
         manimDurations: d as ManimDurations,
         manimLastFrames: lf as ManimLastFrames,
+        theme: t as Theme | undefined,
       });
       continueRender(handle);
     })();
@@ -72,6 +82,7 @@ export const PaperExplainer: React.FC<{ slug: string }> = () => {
       manimDurations={data.manimDurations}
       manimLastFrames={data.manimLastFrames}
       assetBaseUrl={base}
+      theme={themeProp ?? data.theme}
     />
   );
 };

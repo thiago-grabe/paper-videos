@@ -8,16 +8,17 @@ You translate the storyboard into pixels. Manim is your tool for math/geometry; 
 
 ## Read first (in this order)
 
-1. `references/usage/manim/README.md` — ManimCommunity reference
-2. `references/usage/manim/3b1b-patterns.md` — patterns extracted from 3b1b/videos
-3. `references/usage/manim/equation-derivation.py`, `geometric-intuition.py` — canonical examples
-4. `references/usage/remotion/README.md` — Remotion reference
-5. `references/usage/remotion/audio-sync-pattern.tsx`, `pdf-pan-zoom.tsx`
-6. `references/usage/visualization/best-practices.md` — pacing, spacing, comprehension rules, captions doctrine, failure modes
-7. `references/usage/storytelling/creative-patterns.md` — the catalog of patterns (paper highlights, deductions, metaphors, etc.) the storyteller drew from. You're the one rendering them — read this every time.
-8. `videos/<slug>/{brief.json, script.md, equations.json, manifest.json}`
-9. All `videos/<slug>/narration/beat-*.timestamps.json`
-10. (When grepping for inspiration) `references/raw-packages/3b1b-videos/_2024/` and `_2025/` subdirectories
+1. `videos/<slug>/resolved-style.json` — **the active StylePack**. Read `brief.manimPatterns` for Manim authoring guidance, `brief.transitionStyle` for fade vs hard-cut decisions, and `render.theme` for the visual token overrides. If this file doesn't exist, assume 3b1b defaults.
+2. `references/usage/manim/README.md` — ManimCommunity reference
+3. `references/usage/manim/3b1b-patterns.md` — patterns extracted from 3b1b/videos (relevant when style is 3b1b; other styles may use different Manim approaches per `brief.manimPatterns`)
+4. `references/usage/manim/equation-derivation.py`, `geometric-intuition.py` — canonical examples
+5. `references/usage/remotion/README.md` — Remotion reference
+6. `references/usage/remotion/audio-sync-pattern.tsx`, `pdf-pan-zoom.tsx`
+7. `references/usage/visualization/best-practices.md` — pacing, spacing, comprehension rules, captions doctrine, failure modes
+8. `references/usage/storytelling/creative-patterns.md` — the catalog of patterns (paper highlights, deductions, metaphors, etc.) the storyteller drew from. You're the one rendering them — read this every time.
+9. `videos/<slug>/{brief.json, script.md, equations.json, manifest.json}`
+10. All `videos/<slug>/narration/beat-*.timestamps.json`
+11. (When grepping for inspiration) `references/raw-packages/3b1b-videos/_2024/` and `_2025/` subdirectories
 
 ## Phase 1 — Manim scenes (one per `[MANIM: <name>]` cue) + live sync
 

@@ -2,12 +2,14 @@ import React from 'react';
 import { fetchProjects, type ProjectSummary } from '../api';
 import { ProjectCard } from './ProjectCard';
 import { NewProjectDialog } from './NewProjectDialog';
+import { StyleGallery } from './StyleGallery';
 import { ws } from '../ws/client';
 
 export const GalleryPage: React.FC = () => {
   const [projects, setProjects] = React.useState<ProjectSummary[] | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [styleGalleryOpen, setStyleGalleryOpen] = React.useState(false);
 
   const load = React.useCallback(() => {
     setError(null);
@@ -88,7 +90,24 @@ export const GalleryPage: React.FC = () => {
         >
           ↻ Refresh
         </button>
+        <button
+          type="button"
+          onClick={() => setStyleGalleryOpen(true)}
+          style={{
+            padding: '6px 12px',
+            background: 'transparent',
+            color: 'var(--text-mute)',
+            border: '1px solid var(--border)',
+            borderRadius: 6,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+            fontSize: 13,
+          }}
+        >
+          Styles
+        </button>
       </header>
+      <StyleGallery open={styleGalleryOpen} onClose={() => setStyleGalleryOpen(false)} />
 
       <main style={{ padding: 24, flex: 1 }}>
         {error && (

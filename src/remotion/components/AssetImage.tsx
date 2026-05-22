@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { useTheme, boxShadow } from '../theme';
 
 /**
  * Generic image / diagram beat. Centers the asset on the dark canvas with a
@@ -10,6 +11,7 @@ export const AssetImage: React.FC<{ src: string; durationFrames: number }> = ({
   durationFrames,
 }) => {
   const frame = useCurrentFrame();
+  const { colors, shape } = useTheme();
   const opacity = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: 'clamp' });
   const t = interpolate(frame, [0, durationFrames], [0, 1], { extrapolateRight: 'clamp' });
   const scale = 1.0 + 0.02 * t;
@@ -17,7 +19,7 @@ export const AssetImage: React.FC<{ src: string; durationFrames: number }> = ({
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: '#0e1117',
+        backgroundColor: colors.background,
         justifyContent: 'center',
         alignItems: 'center',
         padding: 80,
@@ -31,8 +33,8 @@ export const AssetImage: React.FC<{ src: string; durationFrames: number }> = ({
           objectFit: 'contain',
           opacity,
           transform: `scale(${scale})`,
-          borderRadius: 8,
-          boxShadow: '0 20px 50px rgba(0,0,0,0.4)',
+          borderRadius: shape.borderRadius,
+          boxShadow: boxShadow(shape.shadowStrength),
         }}
       />
     </AbsoluteFill>

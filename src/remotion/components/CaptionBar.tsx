@@ -8,6 +8,7 @@ import {
   interpolate,
   interpolateColors,
 } from 'remotion';
+import { useTheme, withAlpha } from '../theme';
 
 type WordTiming = { word: string; start: number; end: number };
 type SegmentTimestamps = {
@@ -15,11 +16,6 @@ type SegmentTimestamps = {
   audioDurationSeconds: number;
   words: WordTiming[];
 };
-
-const COLOR_INACTIVE = '#e6edf3';
-const COLOR_ACTIVE = '#ffd866';
-const COLOR_PAST = '#8b949e';
-const FADE_FRAMES = 3;
 
 /**
  * Bottom-aligned word-by-word captions.
@@ -55,6 +51,7 @@ const FADE_FRAMES = 3;
 export const CaptionBar: React.FC<{ timestampsSrc: string }> = ({ timestampsSrc }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { colors, typography, spacing, shape, motion } = useTheme();
   const [handle] = React.useState(() => delayRender(`Loading captions ${timestampsSrc}`));
   const [data, setData] = React.useState<SegmentTimestamps | null>(null);
 
@@ -73,8 +70,12 @@ export const CaptionBar: React.FC<{ timestampsSrc: string }> = ({ timestampsSrc 
 
   if (!data || data.words.length === 0) return null;
 
-  const fadeS = FADE_FRAMES / fps;
+  const fadeS = motion.captionFadeFrames / fps;
   const t = frame / fps;
+
+  const COLOR_INACTIVE = colors.textPrimary;
+  const COLOR_ACTIVE = colors.accent;
+  const COLOR_PAST = colors.textMuted;
 
   return (
     <AbsoluteFill
@@ -82,18 +83,18 @@ export const CaptionBar: React.FC<{ timestampsSrc: string }> = ({ timestampsSrc 
         justifyContent: 'flex-end',
         alignItems: 'center',
         pointerEvents: 'none',
-        paddingBottom: 56,
+        paddingBottom: spacing.captionPaddingBottom,
       }}
     >
       <div
         style={{
-          maxWidth: '72%',
-          padding: '20px 32px',
-          borderRadius: 16,
-          backgroundColor: 'rgba(13, 17, 23, 0.78)',
+          maxWidth: spacing.captionMaxWidth,
+          padding: `${spacing.captionPaddingY}px ${spacing.captionPaddingX}px`,
+          borderRadius: shape.captionRadius,
+          backgroundColor: withAlpha(colors.background, 0.78),
           color: COLOR_INACTIVE,
-          fontFamily: 'Inter, system-ui, sans-serif',
-          fontSize: 36,
+          fontFamily: typography.fontFamily,
+          fontSize: typography.captionSize,
           lineHeight: 1.4,
           textAlign: 'center',
           backdropFilter: 'blur(6px)',
@@ -139,7 +140,7 @@ export const CaptionBar: React.FC<{ timestampsSrc: string }> = ({ timestampsSrc 
           const scale = 1 + 0.06 * activation;
           // Bold weight ramps; CSS can't smoothly interpolate font-weight,
           // so we just toggle past activation > 0.5.
-          const fontWeight = activation > 0.5 ? 700 : 500;
+          const fontWeight = activation > 0.5 ? 700 : typography.bodyWeight;
 
           return (
             <span

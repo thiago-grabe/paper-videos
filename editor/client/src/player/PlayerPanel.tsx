@@ -173,6 +173,7 @@ export const PlayerPanel: React.FC<{
               manimLastFrames: data.manimLastFrames,
               assetBaseUrl: baseUrl,
               cacheBustKey,
+              theme: undefined, // uses DEFAULT_THEME; will be wired to style resolution in Phase 1
             }}
             durationInFrames={Math.max(1, manifest.totalFrames)}
             compositionWidth={manifest.resolution.width}

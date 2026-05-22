@@ -23,10 +23,11 @@ const program = new Command()
   .argument('[slug]', 'optional slug (derived if omitted)')
   .option('--force', 'overwrite existing paper.pdf', false)
   .option('--voice <alias>', 'voice alias for the default manifest', 'pharaoh')
-  .option('--captions', 'render bottom captions over the video (default off)', false);
+  .option('--captions', 'render bottom captions over the video (default off)', false)
+  .option('--style <id>', 'StylePack id from references/styles/', '3b1b');
 
 program.parse();
-const opts = program.opts<{ force: boolean; voice: string; captions: boolean }>();
+const opts = program.opts<{ force: boolean; voice: string; captions: boolean; style: string }>();
 const [sourceArg, slugArg] = program.args as [string, string | undefined];
 
 const source = classifySource(sourceArg);
@@ -50,7 +51,7 @@ if (fs.existsSync(targetPdf) && !opts.force) {
   await fetchPdf(source, targetPdf);
 }
 
-writeConfigYaml(slug, source, opts.voice, opts.captions);
+writeConfigYaml(slug, source, opts.voice, opts.captions, opts.style);
 
 if (!manifestExists(slug)) {
   writeManifest(
@@ -84,9 +85,13 @@ async function fetchPdf(src: ReturnType<typeof classifySource>, dest: string): P
     }
     case 'local': {
       const abs = path.resolve(src.value);
-      if (!fs.existsSync(abs)) throw new Error(`Local PDF not found: ${abs}`);
-      console.log(`Copying ${abs} -> ${dest}`);
-      fs.copyFileSync(abs, dest);
+      if (!fs.existsSync(abs)) throw new Error(`Local PDF not found: ${abs} (input: ${src.value})`);
+      if (abs !== path.resolve(dest)) {
+        console.log(`Copying ${abs} -> ${dest}`);
+        fs.copyFileSync(abs, dest);
+      } else {
+        console.log(`PDF already at ${dest}, skipping copy.`);
+      }
       return;
     }
     case 'topic':
@@ -114,6 +119,7 @@ function writeConfigYaml(
   source: ReturnType<typeof classifySource>,
   voice: string,
   captions: boolean,
+  style: string,
 ): void {
   const cfgPath = videoFile(slug, 'config.yaml');
   if (fs.existsSync(cfgPath)) return; // never clobber user-edited config
@@ -123,6 +129,7 @@ function writeConfigYaml(
     paperTitle: '(unknown — will be filled by paper-extractor)',
     voice,
     captions,
+    style,
     targetLengthMinutes: 12,
     focusAreas: [] as string[],
     resolution: { width: 1920, height: 1080 },
